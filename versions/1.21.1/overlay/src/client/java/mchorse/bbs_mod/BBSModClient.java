@@ -795,6 +795,17 @@ public class BBSModClient implements ClientModInitializer
          * (a drawn bow, a raised shield), and that state is computed here on
          * the client - hand it the lookup. */
         ItemUsePose.setSource(ThirdPersonItemUse::get);
+        mchorse.bbs_mod.film.replays.ReplayKeyframes.PERSPECTIVE_SUPPLIER = (entity) ->
+        {
+            MinecraftClient mc = MinecraftClient.getInstance();
+
+            if (mc != null && mc.options != null && entity instanceof mchorse.bbs_mod.forms.entities.MCEntity mcEntity && mcEntity.getMcEntity() == mc.player)
+            {
+                return mc.options.getPerspective().ordinal();
+            }
+
+            return -1;
+        };
 
         WorldRenderEvents.LAST.register((context) ->
         {

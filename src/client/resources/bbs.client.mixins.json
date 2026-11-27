@@ -55,6 +55,7 @@
         "LivingEntityRendererInvoker",
         "EntityRenderDispatcherMixin",
         "CameraInvoker",
+        "HeldItemRendererInvoker",
         "ParticleManagerInvoker",
         "ParticleMixin"
     ],

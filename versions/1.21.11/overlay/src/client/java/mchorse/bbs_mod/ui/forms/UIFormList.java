@@ -115,7 +115,14 @@ public class UIFormList extends UIElement
 
     private long lastUpdate;
     private int lastScroll = -1;
+    private int observedScroll = Integer.MIN_VALUE;
     private boolean pendingScrollToSelected;
+    private static volatile long lastScrollActivityMs;
+
+    public static boolean isActivelyScrolling()
+    {
+        return System.currentTimeMillis() - lastScrollActivityMs < 150L;
+    }
 
     /** A header pressed but not yet released: a release without a drag collapses it. */
     private UIFormCategory pressedHeader;
@@ -1077,6 +1084,15 @@ public class UIFormList extends UIElement
         this.categoryDrag.update(context.mouseX, context.mouseY);
         this.categoryDrag.clearTarget();
         this.autoScroll(context);
+
+        int currentScroll = (int) this.forms.scroll.getScroll();
+
+        if (this.observedScroll != Integer.MIN_VALUE && Math.abs(currentScroll - this.observedScroll) >= 2)
+        {
+            lastScrollActivityMs = System.currentTimeMillis();
+        }
+
+        this.observedScroll = currentScroll;
 
         context.batcher.box(this.area.x, this.area.y, this.area.ex(), this.area.y + BAR_HEIGHT, BBSSettings.color(BBSSettings.chromeSurface(), Colors.A50));
         this.renderStatus(context);

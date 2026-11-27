@@ -33,6 +33,11 @@ public class ReplayItemUse
      * runs at vanilla speed and simply holds its end pose while the clip lasts,
      * exactly like holding a drawn bow.
      */
+    public static ItemUsePose.Use compute(Replay replay, float tick, boolean mainHand)
+    {
+        return compute(replay, tick, mainHand, null);
+    }
+
     public static ItemUsePose.Use compute(Replay replay, float tick, boolean mainHand, LivingEntity user)
     {
         ItemStack displayed = mainHand

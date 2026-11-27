@@ -402,6 +402,7 @@ public class BBSRendering
         BBSProfiler.frame();
         RenderFrame.nextFrame();
         Gizmo.INSTANCE.forgetPlacement();
+        mchorse.bbs_mod.camera.clips.misc.FirstPersonRenderState.clearActiveFrame();
 
         /* The budgeted tail of model loading: VAO bakes for whatever the background loader
          * finished, a few milliseconds' worth per frame instead of all of them at once. */
@@ -438,6 +439,8 @@ public class BBSRendering
 
         if (BBSModClient.getCameraController().getCurrent() instanceof PlayCameraController controller)
         {
+            mchorse.bbs_mod.client.renderer.FirstPersonHandRenderer.render(controller.getContext());
+
             DrawContext drawContext = new DrawContext(mc, mc.getBufferBuilders().getEntityVertexConsumers());
             Batcher2D batcher = new Batcher2D(drawContext);
 
@@ -457,6 +460,7 @@ public class BBSRendering
         {
             if (dashboard.getPanels().panel instanceof UIFilmPanel panel)
             {
+                mchorse.bbs_mod.client.renderer.FirstPersonHandRenderer.render(panel.getRunner().getContext());
                 FrameOverlays.render(currentMenu.context.batcher.getContext().getMatrices(), currentMenu.context.batcher, panel.getRunner().getContext());
             }
         }

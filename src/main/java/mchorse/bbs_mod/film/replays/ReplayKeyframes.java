@@ -76,10 +76,13 @@ public class ReplayKeyframes extends ValueGroup
             channels.add(state.id);
         }
 
-        channels.addAll(Arrays.asList("item_slot_0", "item_slot_1", "item_slot_2", "item_slot_3", "item_slot_4", "item_slot_5", "item_slot_6", "item_slot_7", "item_slot_8", "item_off_hand", "item_head", "item_chest", "item_legs", "item_feet", "selected_slot", "stick_lx", "stick_ly", "stick_rx", "stick_ry", "trigger_l", "trigger_r", "extra1_x", "extra1_y", "extra2_x", "extra2_y", "damage", "vX", "vY", "vZ"));
+        channels.addAll(Arrays.asList("item_slot_0", "item_slot_1", "item_slot_2", "item_slot_3", "item_slot_4", "item_slot_5", "item_slot_6", "item_slot_7", "item_slot_8", "item_off_hand", "item_head", "item_chest", "item_legs", "item_feet", "selected_slot", "perspective", "stick_lx", "stick_ly", "stick_rx", "stick_ry", "trigger_l", "trigger_r", "extra1_x", "extra1_y", "extra2_x", "extra2_y", "damage", "vX", "vY", "vZ"));
 
         return channels;
     }
+
+    /** Client-provided hook returning the live player's camera perspective ordinal (0..2), or -1 if not applicable. */
+    public static java.util.function.ToIntFunction<IEntity> PERSPECTIVE_SUPPLIER;
 
     public final KeyframeChannel<Double> x = new KeyframeChannel<>("x", KeyframeFactories.DOUBLE);
     public final KeyframeChannel<Double> y = new KeyframeChannel<>("y", KeyframeFactories.DOUBLE);
@@ -136,6 +139,7 @@ public class ReplayKeyframes extends ValueGroup
     public final KeyframeChannel<ItemStack> armorLegs = new KeyframeChannel<>("item_legs", KeyframeFactories.ITEM_STACK);
     public final KeyframeChannel<ItemStack> armorFeet = new KeyframeChannel<>("item_feet", KeyframeFactories.ITEM_STACK);
     public final KeyframeChannel<Integer> selectedSlot = new KeyframeChannel<>("selected_slot", KeyframeFactories.INTEGER);
+    public final KeyframeChannel<Integer> perspective = new KeyframeChannel<>("perspective", KeyframeFactories.INTEGER);
 
     public ReplayKeyframes(String id)
     {
@@ -186,6 +190,7 @@ public class ReplayKeyframes extends ValueGroup
         this.add(this.armorLegs);
         this.add(this.armorFeet);
         this.add(this.selectedSlot);
+        this.add(this.perspective);
     }
 
     /** The channel a state is recorded into, created on first ask. */
@@ -323,6 +328,49 @@ public class ReplayKeyframes extends ValueGroup
     }
 
     /**
+     * Resolve the camera perspective recorded at {@code tick}: {@code 0} = first person,
+     * {@code 1} = third-person back, {@code 2} = third-person front. Checks both BBS-RE's
+     * native {@link #perspective} channel and {@code blazer_camera_perspective} if present.
+     */
+    public int getRecordedPerspective(float tick, int fallback)
+    {
+        if (!this.perspective.isEmpty())
+        {
+            KeyframeSegment<Integer> segment = this.perspective.find(tick);
+
+            if (segment != null && segment.a.getValue() != null)
+            {
+                return MathUtils.clamp(segment.a.getValue(), 0, 2);
+            }
+        }
+
+        BaseValue extra = this.get("blazer_camera_perspective");
+
+        if (extra instanceof KeyframeChannel<?> channel && !channel.isEmpty())
+        {
+            KeyframeSegment<?> segment = channel.find(tick);
+
+            if (segment != null && segment.a.getValue() instanceof String name)
+            {
+                if ("FIRST_PERSON".equals(name))
+                {
+                    return 0;
+                }
+                if ("THIRD_PERSON_BACK".equals(name))
+                {
+                    return 1;
+                }
+                if ("THIRD_PERSON_FRONT".equals(name))
+                {
+                    return 2;
+                }
+            }
+        }
+
+        return fallback;
+    }
+
+    /**
      * What's in the main hand at given tick. Derived, not stored: the hand is whichever hotbar
      * slot is selected.
      */
@@ -348,6 +396,8 @@ public class ReplayKeyframes extends ValueGroup
         {
             this.getEquipmentChannel(slot).dropRepeats();
         }
+
+        this.perspective.dropRepeats();
     }
 
     public void shift(float tick)
@@ -414,6 +464,22 @@ public class ReplayKeyframes extends ValueGroup
             this.pitch.insert(tick, (double) entity.getPitch());
             this.headYaw.insert(tick, (double) entity.getHeadYaw());
             this.bodyYaw.insert(tick, (double) entity.getBodyYaw());
+
+            if (PERSPECTIVE_SUPPLIER != null)
+            {
+                int p = PERSPECTIVE_SUPPLIER.applyAsInt(entity);
+
+                if (p >= 0)
+                {
+                    int idx = this.perspective.insert(tick, p);
+                    Keyframe<Integer> kf = this.perspective.get(idx);
+
+                    if (kf != null)
+                    {
+                        kf.getInterpolation().setInterp(Interpolations.CONST);
+                    }
+                }
+            }
         }
 
         float[] sticks = entity.getExtraVariables();

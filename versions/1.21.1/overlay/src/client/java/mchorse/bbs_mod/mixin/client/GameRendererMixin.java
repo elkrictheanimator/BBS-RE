@@ -83,7 +83,7 @@ public class GameRendererMixin
     {
         ICameraController current = BBSModClient.getCameraController().getCurrent();
 
-        if (current instanceof PlayCameraController && !mchorse.bbs_mod.client.HandHudFlags.hand())
+        if (current instanceof PlayCameraController play && (!mchorse.bbs_mod.client.HandHudFlags.hand() || mchorse.bbs_mod.camera.clips.misc.FirstPersonRenderState.hasCustomHand(play.getContext())))
         {
             info.cancel();
         }

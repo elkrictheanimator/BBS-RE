@@ -600,6 +600,7 @@ public class ModelManager implements IWatchDogListener
         this.failed.clear();
         this.previewReady.clear();
         this.preloadedTextures.clear();
+        mchorse.bbs_mod.ui.forms.ModelThumbnailCache.invalidateAll();
         ModelPhysicsRuntime.clearCache();
         PoseManager.INSTANCE.clear();
         ShapeKeysManager.INSTANCE.clear();
@@ -700,6 +701,8 @@ public class ModelManager implements IWatchDogListener
                 this.previewReady.remove(key);
             }
         }
+
+        mchorse.bbs_mod.ui.forms.ModelThumbnailCache.invalidateFolder(prefix);
     }
 
     /** Drop a model from the cache so the next request loads it from disk again. */
@@ -717,6 +720,7 @@ public class ModelManager implements IWatchDogListener
         this.requested.remove(key);
         this.failed.remove(key);
         this.previewReady.remove(key);
+        mchorse.bbs_mod.ui.forms.ModelThumbnailCache.invalidate(key);
 
         if (model != null)
         {

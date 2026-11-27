@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class ModelSetupQueue
 {
     /** How much of a frame the bakes may take. */
-    private static final long BUDGET_NANOS = 4_000_000L;
+    private static final long BUDGET_NANOS = 2_000_000L;
 
     private static final Queue<Runnable> QUEUE = new ConcurrentLinkedQueue<>();
     private static final AtomicInteger PENDING = new AtomicInteger();

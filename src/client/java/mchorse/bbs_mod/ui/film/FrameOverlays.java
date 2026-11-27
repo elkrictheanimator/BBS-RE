@@ -33,6 +33,7 @@ public class FrameOverlays
      */
     public static void setup()
     {
+        register(FirstPersonHudRenderer::render);
         register((stack, batcher, context) -> UIImageRenderer.renderImages(stack, batcher, ImageClip.getImages(context)));
         register((stack, batcher, context) -> UIFrameBarsRenderer.render(stack, batcher, LetterboxClip.getBars(context)));
         register((stack, batcher, context) -> UISubtitleRenderer.renderSubtitles(stack, batcher, SubtitleClip.getSubtitles(context)));

@@ -25,6 +25,11 @@ public class ItemUsePose
     public record Use(UseAction action, float elapsed, ItemStack stack, float window)
     {}
 
+    public static int maxUseTime(ItemStack stack, LivingEntity user)
+    {
+        return stack.getMaxUseTime();
+    }
+
     public interface Source
     {
         public Use get(IEntity entity, boolean mainHand);

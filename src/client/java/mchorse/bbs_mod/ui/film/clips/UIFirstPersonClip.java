@@ -1,7 +1,6 @@
 package mchorse.bbs_mod.ui.film.clips;
 
 import mchorse.bbs_mod.camera.clips.misc.FirstPersonClientClip;
-import mchorse.bbs_mod.camera.clips.misc.FirstPersonClip;
 import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.ui.UIKeys;
 import mchorse.bbs_mod.ui.film.IUIClipsDelegate;
@@ -22,10 +21,13 @@ public class UIFirstPersonClip extends UIClip<FirstPersonClientClip>
 
     public UIButton selector;
     public UIButton mode;
+    public UIToggle recordedPerspective;
     public UITrackpad fov;
+    public UIToggle dynamicFov;
     public UIPointModule offset;
     public UIToggle showHand;
     public UIToggle showHud;
+    public UIToggle showStatusBars;
 
     public UIFirstPersonClip(FirstPersonClientClip clip, IUIClipsDelegate editor)
     {
@@ -56,12 +58,15 @@ public class UIFirstPersonClip extends UIClip<FirstPersonClientClip>
             b.label = MODES[next];
         });
         this.bind(this.mode, () -> this.mode.label = MODES[Math.max(0, Math.min(MODES.length - 1, this.clip.mode.get()))]);
+        this.recordedPerspective = this.toggle(IKey.constant("Follow recorded F5 perspective"), this.clip.recordedPerspective);
 
         this.offset = this.bind(new UIPointModule(this.editor, UIKeys.CAMERA_PANELS_OFFSET).contextMenu(), () -> this.offset.fill(this.clip.offset));
         this.fov = this.trackpad(this.clip.fov);
         this.fov.tooltip(UIKeys.CAMERA_PANELS_FOV);
+        this.dynamicFov = this.toggle(IKey.constant("Dynamic FOV (sprint / bow)"), this.clip.dynamicFov);
         this.showHand = this.toggle(IKey.constant("Show first-person hand"), this.clip.showHand);
         this.showHud = this.toggle(IKey.constant("Show HUD (hotbar, crosshair)"), this.clip.showHud);
+        this.showStatusBars = this.toggle(IKey.constant("Show status bars (HP, hunger, XP)"), this.clip.showStatusBars);
     }
 
     @Override
@@ -69,10 +74,12 @@ public class UIFirstPersonClip extends UIClip<FirstPersonClientClip>
     {
         super.registerPanels();
 
-        this.panels.add(this.section(UIKeys.CAMERA_PANELS_TARGET, this.selector, this.mode));
+        this.panels.add(this.section(UIKeys.CAMERA_PANELS_TARGET, this.selector, this.mode, this.recordedPerspective));
         this.panels.add(this.offset);
         this.panels.add(this.fov);
+        this.panels.add(this.dynamicFov);
         this.panels.add(this.showHand);
         this.panels.add(this.showHud);
+        this.panels.add(this.showStatusBars);
     }
 }

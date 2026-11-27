@@ -1930,7 +1930,7 @@ public class UIReplayList extends UIList<ReplayListEntry>
             {
                 context.batcher.clip(formX, y, PREVIEW, rowHeight, context);
 
-                FormUtilsClient.renderUI(form, context, formX, formY, formX + PREVIEW, formY + PREVIEW);
+                mchorse.bbs_mod.ui.forms.FormCellRenderer.renderPreviewOrPlaceholder(form, context, formX, formY, formX + PREVIEW, formY + PREVIEW, hover || selected);
 
                 context.batcher.unclip(context);
             }
