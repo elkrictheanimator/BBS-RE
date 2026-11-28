@@ -107,9 +107,11 @@ public class FirstPersonRenderState
     {
         UIBaseMenu menu = UIScreen.getCurrentMenu();
 
-        if (menu instanceof UIDashboard dashboard && dashboard.getPanels().panel instanceof UIFilmPanel panel)
+        if (menu instanceof UIDashboard dashboard && dashboard.getPanels() != null && dashboard.getPanels().panel instanceof UIFilmPanel panel)
         {
-            if (panel.getRunner().getContext() == context && panel.getController().getPovMode() != UIFilmController.CAMERA_MODE_CAMERA)
+            if (panel.getRunner() != null && panel.getController() != null
+                && panel.getRunner().getContext() == context
+                && panel.getController().getPovMode() != UIFilmController.CAMERA_MODE_CAMERA)
             {
                 return true;
             }
@@ -120,26 +122,40 @@ public class FirstPersonRenderState
 
     public static Frame get(ClipContext context)
     {
-        if (context == null || isEditorContextSuppressed(context))
+        if (context == null || context.clipData == null || isEditorContextSuppressed(context))
         {
             return null;
         }
 
-        Frame frame = context.clipData.get(CLIP_DATA_KEY, () -> null);
+        Frame frame = context.clipData.peek(CLIP_DATA_KEY);
 
         return frame != null && frame.actor != null ? frame : null;
     }
 
     public static boolean hasCustomHand(ClipContext context)
     {
-        return get(context) != null;
+        try
+        {
+            return get(context) != null;
+        }
+        catch (Throwable ignored)
+        {
+            return false;
+        }
     }
 
     public static boolean hasCustomHud(ClipContext context)
     {
-        Frame frame = get(context);
+        try
+        {
+            Frame frame = get(context);
 
-        return frame != null && frame.showHud;
+            return frame != null && frame.showHud;
+        }
+        catch (Throwable ignored)
+        {
+            return false;
+        }
     }
 
     public static boolean shouldHideEntity(Replay replay, IEntity entity)

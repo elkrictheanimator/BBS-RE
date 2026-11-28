@@ -57,10 +57,27 @@ import java.util.UUID;
 public class FirstPersonHandRenderer
 {
     private static final UUID STAND_IN_UUID = UUID.nameUUIDFromBytes("BBSFirstPersonStandIn".getBytes(StandardCharsets.UTF_8));
+    private static boolean loggedError;
 
     private static PovStandInPlayer standIn;
 
     public static void render(ClipContext context)
+    {
+        try
+        {
+            renderInternal(context);
+        }
+        catch (Throwable t)
+        {
+            if (!loggedError)
+            {
+                loggedError = true;
+                com.mojang.logging.LogUtils.getLogger().error("[BBS POV] Failed to render first-person hand", t);
+            }
+        }
+    }
+
+    private static void renderInternal(ClipContext context)
     {
         FirstPersonRenderState.Frame frame = FirstPersonRenderState.get(context);
 

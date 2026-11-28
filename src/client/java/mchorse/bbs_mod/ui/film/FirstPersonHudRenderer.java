@@ -32,7 +32,25 @@ import org.lwjgl.opengl.GL11;
  */
 public class FirstPersonHudRenderer
 {
+    private static boolean loggedError;
+
     public static void render(MatrixStack unusedStack, Batcher2D unusedBatcher, ClipContext context)
+    {
+        try
+        {
+            renderInternal(context);
+        }
+        catch (Throwable t)
+        {
+            if (!loggedError)
+            {
+                loggedError = true;
+                com.mojang.logging.LogUtils.getLogger().error("[BBS POV] Failed to render first-person HUD", t);
+            }
+        }
+    }
+
+    private static void renderInternal(ClipContext context)
     {
         FirstPersonRenderState.Frame frame = FirstPersonRenderState.get(context);
 

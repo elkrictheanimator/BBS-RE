@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.VertexSorter;
 import mchorse.bbs_mod.BBSMod;
 import mchorse.bbs_mod.BBSModClient;
+import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.cubic.model.ModelManager;
 import mchorse.bbs_mod.cubic.model.ModelSetupQueue;
 import mchorse.bbs_mod.forms.FormUtilsClient;
@@ -16,7 +17,6 @@ import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.utils.PNGEncoder;
 import mchorse.bbs_mod.utils.colors.Color;
 import mchorse.bbs_mod.utils.colors.Colors;
-import mchorse.bbs_mod.utils.iris.IrisUtils;
 import mchorse.bbs_mod.utils.pose.Transform;
 import mchorse.bbs_mod.utils.resources.Pixels;
 import net.minecraft.client.util.math.MatrixStack;
@@ -431,6 +431,8 @@ public class ModelThumbnailCache
         int prevDrawFbo = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         int prevReadFbo = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
         boolean wasScissor = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+        boolean wasDepth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        boolean wasCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         int vpX;
         int vpY;
         int vpW;
@@ -457,7 +459,7 @@ public class ModelThumbnailCache
 
         try
         {
-            IrisUtils.renderOffscreen(() ->
+            BBSRendering.renderOffscreen(() ->
             {
                 ensureBakeFramebuffer();
 
@@ -468,6 +470,8 @@ public class ModelThumbnailCache
 
                 GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, bakeFbo);
                 GlStateManager._viewport(0, 0, THUMB_SIZE, THUMB_SIZE);
+                RenderSystem.enableDepthTest();
+                RenderSystem.depthFunc(GL11.GL_LEQUAL);
                 GL11.glClearColor(0F, 0F, 0F, 0F);
                 GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
 
@@ -518,6 +522,29 @@ public class ModelThumbnailCache
             GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, prevDrawFbo);
             GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, prevReadFbo);
             GlStateManager._viewport(vpX, vpY, vpW, vpH);
+
+            if (wasDepth)
+            {
+                RenderSystem.enableDepthTest();
+            }
+            else
+            {
+                RenderSystem.disableDepthTest();
+            }
+
+            if (wasCull)
+            {
+                RenderSystem.enableCull();
+            }
+            else
+            {
+                RenderSystem.disableCull();
+            }
+
+            RenderSystem.depthFunc(GL11.GL_ALWAYS);
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
 
             if (wasScissor)
             {
