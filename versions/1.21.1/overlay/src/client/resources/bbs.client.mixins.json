@@ -55,6 +55,7 @@
         "EntityRenderDispatcherMixin",
         "RenderTickCounterAccessor",
         "CameraInvoker",
+        "HeldItemRendererInvoker",
         "ParticleManagerInvoker",
         "ParticleMixin"
     ],

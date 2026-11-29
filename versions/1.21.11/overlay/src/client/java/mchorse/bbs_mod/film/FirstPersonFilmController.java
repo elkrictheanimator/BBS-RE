@@ -19,6 +19,11 @@ public class FirstPersonFilmController extends WorldFilmController
             return;
         }
 
+        if (mchorse.bbs_mod.camera.clips.misc.FirstPersonRenderState.shouldHideEntity(replay, entity))
+        {
+            return;
+        }
+
         super.renderEntity(context, replay, entity);
     }
 }

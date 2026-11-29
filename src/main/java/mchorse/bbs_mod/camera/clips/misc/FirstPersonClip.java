@@ -21,18 +21,24 @@ public class FirstPersonClip extends EntityClip
 
     /** 0 = through the eyes, 1 = behind the replay, 2 = in front of it. */
     public final ValueInt mode = new ValueInt("mode", MODE_FIRST, 0, 2);
+    public final ValueBoolean recordedPerspective = new ValueBoolean("recorded_perspective", true);
     public final ValueFloat fov = new ValueFloat("fov", 70F);
+    public final ValueBoolean dynamicFov = new ValueBoolean("dynamic_fov", true);
     public final ValueBoolean showHand = new ValueBoolean("show_hand", true);
     public final ValueBoolean showHud = new ValueBoolean("show_hud", true);
+    public final ValueBoolean showStatusBars = new ValueBoolean("show_status_bars", true);
 
     public FirstPersonClip()
     {
         super();
 
         this.add(this.mode);
+        this.add(this.recordedPerspective);
         this.add(this.fov);
+        this.add(this.dynamicFov);
         this.add(this.showHand);
         this.add(this.showHud);
+        this.add(this.showStatusBars);
     }
 
     @Override

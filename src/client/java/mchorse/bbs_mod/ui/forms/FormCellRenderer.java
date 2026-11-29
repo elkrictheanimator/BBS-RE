@@ -62,8 +62,8 @@ public class FormCellRenderer
     }
 
     /**
-     * Render a form's 3D preview when ready, or a lightweight placeholder card while gradual
-     * background loading is enabled and the model's GPU VAO/textures are not yet uploaded.
+     * Render a form's cached 2D thumbnail or 3D preview when ready, or a lightweight placeholder
+     * card while gradual background loading is enabled and the model is not yet ready.
      */
     public static void renderPreviewOrPlaceholder(Form form, UIContext context, int x1, int y1, int x2, int y2, boolean priority)
     {
@@ -71,6 +71,21 @@ public class FormCellRenderer
         {
             String modelId = modelForm.model.get();
             ModelManager models = BBSModClient.getModels();
+            boolean scrolling = UIFormList.isActivelyScrolling();
+
+            if (ModelThumbnailCache.isPlainDefaultModelForm(modelForm))
+            {
+                if (ModelThumbnailCache.tryRender(modelForm, context, x1, y1, x2, y2, priority, scrolling))
+                {
+                    return;
+                }
+
+                boolean failed = models.isModelFailed(modelId);
+
+                renderModelPlaceholder(context, x1, y1, x2 - x1, y2 - y1, !failed && models.isLoadingOrQueued(modelId));
+
+                return;
+            }
 
             if (models.isPreviewReady(modelId))
             {
@@ -80,7 +95,7 @@ public class FormCellRenderer
             {
                 boolean failed = models.isModelFailed(modelId);
 
-                if (!failed)
+                if (!failed && (!scrolling || priority))
                 {
                     models.requestPreview(modelId, priority);
                 }

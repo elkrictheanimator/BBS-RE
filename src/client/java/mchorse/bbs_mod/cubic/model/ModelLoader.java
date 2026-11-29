@@ -12,10 +12,10 @@ import java.util.Set;
 public class ModelLoader
 {
     /** Maximum preview models parsed/queued concurrently by the form picker. */
-    public static final int MAX_PREVIEW_IN_FLIGHT = 2;
+    public static final int MAX_PREVIEW_IN_FLIGHT = 1;
 
     /** Brief pause between background preview parses so 2-core mobile CPUs keep server ticks on time. */
-    private static final long PREVIEW_YIELD_MS = 8L;
+    private static final long PREVIEW_YIELD_MS = 45L;
 
     private final ModelManager manager;
     private final Deque<String> queue = new ArrayDeque<>();
@@ -35,6 +35,7 @@ public class ModelLoader
         {
             this.thread = new Thread(this::work, "BBS model loader");
             this.thread.setDaemon(true);
+            this.thread.setPriority(Thread.MIN_PRIORITY);
             this.thread.start();
         }
     }

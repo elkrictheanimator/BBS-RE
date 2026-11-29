@@ -123,7 +123,7 @@ public class FilmControllerHud
                     c.batcher.clip(thumbnail.x, thumbnail.y, thumbnail.w, thumbnail.h, c);
                     /* renderPreview, not renderUI: the form's own name card would repeat the
                      * replay's name standing right beside it. */
-                    FormUtilsClient.renderPreview(form, c, thumbnail.x, thumbnail.y, thumbnail.ex(), thumbnail.ey());
+                    mchorse.bbs_mod.ui.forms.FormCellRenderer.renderPreviewOrPlaceholder(form, c, thumbnail.x, thumbnail.y, thumbnail.ex(), thumbnail.ey(), true);
                     c.batcher.unclip(c);
                 });
             }

@@ -13,15 +13,28 @@ public class ClipData
         this.map.clear();
     }
 
+    public <T> T peek(String key)
+    {
+        return key == null ? null : (T) this.map.get(key);
+    }
+
     public <T> T get(String key, Supplier<T> supplier)
     {
+        if (key == null)
+        {
+            return null;
+        }
+
         Object o = this.map.get(key);
 
-        if (o == null)
+        if (o == null && supplier != null)
         {
             o = supplier.get();
 
-            this.map.put(key, o);
+            if (o != null)
+            {
+                this.map.put(key, o);
+            }
         }
 
         return (T) o;

@@ -189,8 +189,10 @@ public class FilmEditorController extends BaseFilmController
     protected void renderEntity(WorldRenderContext context, Replay replay, IEntity entity)
     {
         boolean current = this.isCurrent(entity);
+        boolean hideForPov = (this.controller.getPovMode() == UIFilmController.CAMERA_MODE_FIRST_PERSON && current)
+            || (this.controller.getPovMode() == UIFilmController.CAMERA_MODE_CAMERA && mchorse.bbs_mod.camera.clips.misc.FirstPersonRenderState.shouldHideEntity(replay, entity));
 
-        if (!(this.controller.getPovMode() == UIFilmController.CAMERA_MODE_FIRST_PERSON && current))
+        if (!hideForPov)
         {
             super.renderEntity(context, replay, entity);
         }

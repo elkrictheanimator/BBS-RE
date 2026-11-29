@@ -19,7 +19,7 @@ public class InGameHudMixin
     {
         ICameraController current = BBSModClient.getCameraController().getCurrent();
 
-        if (current instanceof PlayCameraController && !mchorse.bbs_mod.client.HandHudFlags.hud())
+        if (current instanceof PlayCameraController play && (!mchorse.bbs_mod.client.HandHudFlags.hud() || mchorse.bbs_mod.camera.clips.misc.FirstPersonRenderState.hasCustomHud(play.getContext())))
         {
             BBSRendering.onRenderBeforeScreen();
 

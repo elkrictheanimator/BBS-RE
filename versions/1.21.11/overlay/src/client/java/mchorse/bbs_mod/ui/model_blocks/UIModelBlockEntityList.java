@@ -173,7 +173,7 @@ public class UIModelBlockEntityList extends UIList<ModelBlockEntity>
 
             context.batcher.clip(previewX, y, PREVIEW, h, context);
 
-            FormUtilsClient.renderUI(form, context, previewX, previewY, previewX + PREVIEW, previewY + PREVIEW);
+            mchorse.bbs_mod.ui.forms.FormCellRenderer.renderPreviewOrPlaceholder(form, context, previewX, previewY, previewX + PREVIEW, previewY + PREVIEW, hover || selected);
 
             context.batcher.unclip(context);
         }
